@@ -93,6 +93,36 @@
 .check-fallback{font-weight:650;text-decoration:underline;text-underline-offset:3px;color:#1e634a;font-size:.88rem}
 @media(max-width:740px){.check-shell{grid-template-columns:1fr}.check h2{max-width:21ch}}
 .al-engines{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:10px 0 14px}.al-engines li{border-radius:30px;border:1px solid #a5b8ab;padding:3px 10px;font-size:.78rem;font-weight:650;color:#173d2e;background:#fff}
+/* Keep the help launcher in a familiar position, separate from the sales CTA. */
+
+.ask-launch{position:fixed;z-index:7;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:12px;min-height:66px;padding:8px 20px 8px 8px;border:1px solid #173d2e;border-radius:35px;background:#d7fb74;color:#173d2e;box-shadow:0 8px 28px #17231e4f;text-decoration:none;font-weight:740;font-size:1rem;line-height:1.15}
+.ask-launch:hover{background:#e5ff9e}
+.ask-launch:focus-visible{outline:3px solid #257d5c;outline-offset:4px}
+.ask-launch-mark{display:grid;place-items:center;border-radius:50%;width:42px;height:42px;background:#173d2e;color:#d7fb74;flex:none}
+.ask-launch-mark svg{width:23px;height:23px}
+.ask-launch-text{display:grid;gap:3px;padding-right:2px}
+.ask-launch-text small{font-size:.78rem;font-weight:600;color:#2b4d35}
+@media(max-width:740px){.ask-launch{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));min-height:58px;padding:7px 14px 7px 7px;font-size:.95rem}.ask-launch-mark{width:38px;height:38px}.ask-launch-text small{font-size:.72rem}.footer{margin-bottom:76px}}
+
+@media (prefers-reduced-motion:no-preference){
+ .ask-launch.ask-nudge{animation:ask-launch-nudge .62s ease-out 1}
+ @keyframes ask-launch-nudge{
+   0%,100%{transform:translateX(0)}
+   20%{transform:translateX(-6px) rotate(-2deg)}
+   40%{transform:translateX(5px) rotate(1.5deg)}
+   60%{transform:translateX(-4px) rotate(-1deg)}
+   80%{transform:translateX(2px)}
+ }
+}
+dialog.ask-panel{width:min(420px,calc(100% - 28px));max-height:calc(100dvh - 30px);border:1px solid #d6dfd5;border-radius:19px;padding:0;margin:auto 14px 14px auto;background:#f5f7ee;color:#17231e;box-shadow:0 22px 70px #17231e45}
+dialog.ask-panel::backdrop{background:#17231e40}
+.ask-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:#173d2e;color:#f5f7ee;padding:16px 19px}
+.ask-top h2{font-size:22px;line-height:1.1;margin:0 0 4px;letter-spacing:-.025em}.ask-top p{margin:0;color:#d2e5d5;font-size:.8rem}
+.ask-close{width:34px;height:34px;border:1px solid #759a87;border-radius:50%;background:transparent;color:#fff;font-size:1.3rem;line-height:1}
+.ask-body{padding:17px 19px}.ask-body>p{margin:0 0 12px;font-size:.95rem}
+.ask-questions{display:grid;gap:7px}.ask-questions button{border:1px solid #a5b8ab;border-radius:9px;background:#fff;text-align:left;padding:7px 10px;font-size:.92rem;font-weight:650;color:#173d2e}
+.ask-questions button:hover{background:#e8f1e4}.ask-reply-wrap{margin-top:12px;padding:11px 12px;border-radius:10px;background:#e8f1e4;font-size:.91rem}.ask-reply{margin:5px 0 0}
+.ask-next{margin-top:14px;border-radius:22px;gap:10px;padding:10px 15px}
 </style>
 </head>
 <body>
@@ -173,5 +203,22 @@
 <section id="book" class="book-section section wrap" aria-labelledby="book-title"><img class="book-cover" src="assets/book-cover.png" alt="Cover of Be the Answer Worth Choosing by Kevin Xu" width="750" height="1000" loading="lazy"><div class="book-copy"><div class="eyebrow">THE THINKING BEHIND ANSWORITY</div><h2 id="book-title">Be the Answer<br>Worth Choosing.</h2><p class="book-byline">A book by Kevin Xu, Founder of Answority</p><p>Buyers increasingly ask AI for answers. This book offers a practical way to understand what those answers say, agree on the facts, improve their sources and check what changes over time.</p><p>Explore the ideas behind the product: buyer questions, reliable company facts, source corrections and evidence with its limits made clear.</p><a class="text-button" href="mailto:hello@answority.com?subject=Be%20the%20Answer%20Worth%20Choosing%20enquiry">Ask about the book →</a></div></section><section id="faq" class="faq section wrap"><div><div class="eyebrow">A FEW GOOD QUESTIONS</div><h2>Clarity starts here.</h2><p>What Answority is designed to do,<br>and what this preview can show.</p></div><div class="faq-list"><details><summary>What is Answority?<span>＋</span></summary><p>Answority is a product concept for managing how a service business is understood in AI-generated answers. The preview brings together answer evidence, approved company facts, website access checks, proposed improvements and enquiry reporting.</p></details><details><summary>Is this a live product?<span>＋</span></summary><p>This website is a preview and the separate presenter-led dashboard is a simulated prototype. Northstar IT, its metrics and all answer evidence are fictional. No AI engines, websites or CRM accounts are connected. Dashboard edits remain in your browser.</p></details><details><summary>How is this different from tracking rankings?<span>＋</span></summary><p>The focus extends beyond whether your name appears. The demo shows whether an answer describes your services accurately, which sources support it, what needs correcting and what enquiry evidence is available.</p></details><details><summary>Can you guarantee recommendations or leads?<span>＋</span></summary><p>No. AI engines decide what to include in their answers. Accurate facts and accessible pages are useful inputs, but they do not guarantee inclusion, rankings or enquiries. The reporting is designed to make those limits visible.</p></details><details><summary>Does Answority automatically change my website?<span>＋</span></summary><p>The proposed workflow requires review and approval for changes. This preview simulates approvals and publishing without changing any external website.</p></details><details><summary>Can I book a demo or request an audit?<span>＋</span></summary><p>You can request a presenter-led demo or discuss an audit. The example results are fictional; this site does not run an automated audit. To enquire, <a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">email hello@answority.com</a>. This opens your email app; you review and send the message yourself. Live audits and automated booking are not enabled.</p></details></div></section>
 <section class="closing wrap"><div class="eyebrow">MAKE YOUR NEXT ANSWER A CLEARER ONE</div><h2>Your expertise deserves<br>an accurate answer.</h2><div class="actions"><a href="#visibility-check" class="button dark">Request a visibility check <span>↗</span></a><a class="text-button" href="results.html">Explore the sample results →</a></div><div class="closing-symbol" aria-hidden="true">a.</div></section>
 </main><footer class="footer wrap"><div><a class="brand" href="index.html"><span class="brand-mark">a</span>answority<span class="brand-dot">.</span></a><p>Be the answer worth choosing.</p></div><div class="footer-links"><a href="#platform">Platform</a><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a demo ↗</a><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Contact ↗</a><button data-privacy>Preview privacy</button></div><div class="footer-bottom"><span>© 2026 Answority · Product preview</span><span>Intended home: answority.com</span></div></footer>
+<a class="ask-launch" href="#faq" aria-haspopup="dialog" aria-controls="ask-answority"><span class="ask-launch-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 5.5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7L7 21v-4.5H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z"/><path d="M7 9.5h10M7 12.5h7"/></svg></span><span class="ask-launch-text">Ask Answority <small>Get quick answers</small></span></a>
+<dialog id="ask-answority" class="ask-panel" aria-labelledby="ask-title">
+  <div class="ask-top">
+    <div><h2 id="ask-title">Ask Answority</h2><p>Quick answers · guided preview</p></div>
+    <button type="button" class="ask-close" aria-label="Close Ask Answority">×</button>
+  </div>
+  <div class="ask-body">
+    <p>Curious how AI visibility works? Pick a question.</p>
+    <div class="ask-questions">
+      <button type="button" data-ask="purpose">What does Answority do?</button>
+      <button type="button" data-ask="difference">Why not just ask ChatGPT?</button>
+      <button type="button" data-ask="website">How can I check my website?</button>
+    </div>
+    <div class="ask-reply-wrap" role="status" aria-live="polite" hidden><strong class="ask-picked"></strong><p class="ask-reply"></p></div>
+    <a class="button lime ask-next" href="#visibility-check">Request a visibility check <span aria-hidden="true">↗</span></a>
+  </div>
+</dialog>
 <dialog id="preview-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow">ANSWORITY / PREVIEW</span><button class="close-dialog" aria-label="Close dialog">×</button></div><div id="dialog-content"></div></dialog>
 </body></html>

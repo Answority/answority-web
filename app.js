@@ -92,3 +92,57 @@ document.querySelector('[data-privacy]').addEventListener('click',()=>{content.i
   });
   form.hidden = false;
 })();
+
+;(() => {
+ const launcher = document.querySelector('.ask-launch');
+ const dialog = document.getElementById('ask-answority');
+ if (!launcher || !dialog || typeof dialog.showModal !== 'function') return;
+ const answers = {
+   purpose:['What does Answority do?', 'Answority helps you see what AI says when buyers ask who to trust or hire. Compare who gets recommended, check the cited sources, and spot what to improve.'],
+   difference:['Why not just ask ChatGPT?', 'One answer is a useful starting point. Comparing answers across engines and repeat observations can show whether a recommendation holds up or changes.'],
+   website:['How can I check my website?', 'Start with your website and one question a buyer might ask. Request a guided visibility check and we’ll follow up by email. This box doesn’t run a live scan.']
+ };
+ const picked = dialog.querySelector('.ask-picked');
+ const reply = dialog.querySelector('.ask-reply');
+ const replyWrap = dialog.querySelector('.ask-reply-wrap');
+ launcher.addEventListener('click', event => {event.preventDefault(); if (!dialog.open) dialog.showModal();});
+ dialog.querySelector('.ask-close').addEventListener('click', () => dialog.close());
+ dialog.querySelectorAll('[data-ask]').forEach(button => button.addEventListener('click', () => {
+    const x = answers[button.dataset.ask];
+    if (!x) return;
+    picked.textContent=x[0];reply.textContent=x[1];replyWrap.hidden=false;
+ }));
+ dialog.querySelector('.ask-next').addEventListener('click', () => dialog.close());
+})();
+
+;(() => {
+ const launch = document.querySelector('.ask-launch');
+ const panel = document.getElementById('ask-answority');
+ const motion = window.matchMedia?.('(prefers-reduced-motion: no-preference)');
+ if (!launch || !panel || !motion) return;
+ let timer;
+ let engaged = false;
+ const settle = () => launch.classList.remove('ask-nudge');
+ const clear = () => {
+  if (timer !== undefined) window.clearInterval(timer);
+  timer = undefined;
+  settle();
+ };
+ const tick = () => {
+  if (engaged || !motion.matches || document.hidden || panel.open ||
+      launch.matches(':hover,:focus-within') ||
+      document.activeElement?.matches?.('input,textarea,select,[contenteditable]')) return;
+  launch.classList.add('ask-nudge');
+ };
+ const sync = () => {
+  clear();
+  if (!engaged && motion.matches && !document.hidden) timer = window.setInterval(tick,10000);
+ };
+ const stop = () => { engaged = true; clear(); };
+ for (const event of ['pointerdown','click','focusin']) launch.addEventListener(event,stop);
+ launch.addEventListener('pointerenter',settle);
+ launch.addEventListener('animationend',settle);
+ document.addEventListener('visibilitychange',sync);
+ motion.addEventListener?.('change',sync);
+ sync();
+})()
