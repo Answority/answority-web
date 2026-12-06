@@ -1,20 +1,177 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Answority helps service businesses understand AI answers, keep company facts accurate and connect visibility with enquiries. Request a guided product preview."><meta name="theme-color" content="#f7f7f2"><title>Answority website — Be the answer worth choosing.</title><link rel="icon" href="prototype-favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="redesign.css"><link rel="stylesheet" href="book.css"><script src="app.js" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Answority helps service businesses understand AI answers, keep company facts accurate and connect visibility with enquiries. Request a guided, one-question AI visibility check."><meta name="theme-color" content="#f7f7f2"><title>Answority website — Be the answer worth choosing.</title><link rel="icon" href="prototype-favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="redesign.css"><link rel="stylesheet" href="book.css"><script src="app.js" defer></script>
+<style>
+.al {padding-block:clamp(36px,6vw,80px)}
+.al .al-inner {background:#f5f7ee;border:1px solid #d6dfd5;border-radius:26px;padding:clamp(18px,4vw,46px);color:#17231e}
+.al h2 {font-size:clamp(30px,4.1vw,55px);letter-spacing:-.055em;line-height:1.02;margin:10px 0 14px}
+.al p {line-height:1.55}
+.al-switch {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0 12px;padding:0;min-inline-size:0;border:0}
+.al-switch legend {font-size:.93rem;font-weight:700;padding:0 0 12px}
+.al-switch input {position:absolute;width:1px;height:1px;opacity:0}
+.al-switch label {display:flex;align-items:center;min-height:52px;padding:12px 15px;border:1px solid #778b80;border-radius:12px;background:#fff;font-weight:650;cursor:pointer}
+#al-one:checked + label,#al-two:checked + label {background:#173d2e;border-color:#173d2e;color:#fff}
+.al-switch input:focus-visible + label {outline:3px solid #257d5c;outline-offset:3px}
+.al .al-results {grid-column:1/-1;display:none;grid-template-columns:1fr 1fr;gap:12px}
+#al-one:checked ~ .al-first,#al-two:checked ~ .al-second {display:grid}
+.al-results article {padding:clamp(15px,2.1vw,24px);background:#fff;border:1px solid #d6dfd5;border-radius:16px;min-width:0}
+.al .al-tag {font-size:.73rem;font-weight:750;letter-spacing:.09em;color:#1e634a}
+.al h3 {font-size:clamp(18px,2vw,23px);line-height:1.2;margin:9px 0}
+.al .al-source {border-top:1px solid #d6dfd5;padding-top:10px;margin:12px 0 0;font-size:.88rem}
+.al .al-note {font-size:.85rem}
+.al .al-next {display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #d6dfd5;margin-top:19px;padding-top:15px}
+.al .al-next p {margin:0}.al-next .button {flex-shrink:0}
+@media(max-width:700px){.al-switch,.al .al-results{grid-template-columns:1fr}.al .al-next{align-items:flex-start;flex-direction:column}.al-next .button{white-space:normal}}
+
+.al .al-inner{border-radius:18px}
+.al-switch label{gap:10px;justify-content:space-between}
+.al-switch label::after{content:"→";font-size:1.1rem;font-weight:750;flex:none}
+.al-switch label:hover{background:#e8f1e4;border-color:#257d5c}
+#al-one:checked + label::after,#al-two:checked + label::after{content:"✓";color:#d7fb74}
+#al-one:checked + label:hover,#al-two:checked + label:hover{background:#173d2e}
+.al-example-note{grid-column:1/-1;margin:0;font-size:.85rem;color:#415d4f}
+.al-outcome-label{grid-column:1/-1;margin:3px 0 0;font-size:.78rem;font-weight:750;letter-spacing:.08em;color:#1e634a;text-transform:uppercase}
+.al-source summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-weight:650;color:#1e634a}
+.al-source p{margin:.45em 0 0}
+.al-next .button{background:#d7fb74;color:#152e20;border-radius:30px}
+
+/* Animate the two newly selected answers once. Keep all controls and text stable. */
+@media (prefers-reduced-motion: no-preference){
+  .al .al-results article{animation:al-reveal .26s ease-out both}
+  .al .al-results article + article{animation-delay:.055s}
+  @keyframes al-reveal{
+    from{opacity:.35;transform:translateY(8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+}
+
+/* Decorative sample workflow: no live processing, no movement by default. */
+.al-flow{margin:14px 0 12px;padding:10px 12px;background:#e8f1e4;border:1px solid #d6dfd5;border-radius:12px;color:#173d2e}
+.al-flow-title{font-size:11px;font-weight:750;line-height:1.2}
+.al-flow-pause,.al-flow-control{display:none}
+.al-flow-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:7px 0 0;padding:0;list-style:none}
+.al-flow-steps li{text-align:center;font-size:clamp(9px,1.2vw,11px);line-height:1.3;font-weight:700;border-radius:5px;padding:5px 2px;background:#f5f7ee}
+@media (prefers-reduced-motion: no-preference){
+  .al-flow-pause{display:block;position:absolute;width:1px;height:1px;opacity:0}
+  .al-flow-control{display:block;float:right;font-size:11px;line-height:1.2;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .al-flow-control .al-resume,.al-flow-pause:checked + .al-flow-control .al-pause{display:none}
+  .al-flow-pause:checked + .al-flow-control .al-resume{display:inline}
+  .al-flow-pause:focus-visible + .al-flow-control{outline:2px solid #173d2e;outline-offset:3px}
+  .al-flow-steps li{animation:al-flow-highlight 9s ease-in-out infinite}
+  .al-flow-steps li:nth-child(2){animation-delay:3s}
+  .al-flow-steps li:nth-child(3){animation-delay:6s}
+  .al-flow-pause:checked ~ .al-flow-steps li{animation-play-state:paused}
+  @keyframes al-flow-highlight{
+    0%, 32%, 100%{background:#f5f7ee}
+    7%, 26%{background:#d7fb74}
+  }
+}
+
+.al-interactive-cue {display:inline-flex;align-items:center;gap:6px;background:#d7fb74;color:#152e20;border-radius:20px;padding:4px 10px;margin:0 0 10px;font-size:.73rem;font-weight:800;letter-spacing:.06em}
+.al-instructions {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px 15px;flex-wrap:wrap}
+.al-auto-indicator {color:#1e634a;font-weight:750;font-size:.7rem;letter-spacing:.06em}
+.al-auto-toggle {border:1px solid #778b80;background:#fff;color:#173d2e;border-radius:20px;font-size:.8rem;font-weight:700;padding:5px 12px;min-height:32px}
+.al-auto-toggle[hidden] {display:none}
+.al-auto-toggle:hover {background:#e8f1e4}
+.check {padding:0 0 clamp(52px,7vw,96px);scroll-margin-top:20px}
+.check-shell {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,68px);padding:clamp(21px,5vw,58px);background:#173d2e;color:#f5f7ee;border-radius:22px}
+.check-pitch .eyebrow{color:#d7fb74}.check-pitch .dot{background:#d7fb74}
+.check h2{font-size:clamp(34px,4.2vw,56px);line-height:1.03;margin:12px 0 14px}.check-pitch>p{max-width:46ch;color:#e0ede0}
+.check-deliverables{list-style:none;padding:0;margin:23px 0 0;display:grid;gap:14px}
+.check-deliverables li{display:grid;gap:2px;border-left:2px solid #d7fb74;padding-left:12px}
+.check-deliverables span{color:#d2e5d5;font-size:.9rem}
+.check-request{min-width:0;border-radius:17px;padding:clamp(17px,3vw,30px);background:#f5f7ee;color:#17231e}
+.check-request h3{margin:0 0 8px;font-size:clamp(22px,2.2vw,28px);line-height:1.15}
+.check-request p{margin:0 0 14px;font-size:.9rem}
+#check-form{display:grid;gap:8px}#check-form[hidden]{display:none}
+#check-form label{font-weight:700;font-size:.88rem}#check-form label span{font-weight:400}
+#check-form input,#check-form textarea{width:100%;min-width:0;border:1px solid #778b80;border-radius:8px;background:#fff;color:#17231e;padding:9px 10px;font:inherit;font-size:1rem}
+#check-form textarea{resize:vertical;margin-bottom:4px}
+#check-form input:focus-visible,#check-form textarea:focus-visible{outline:2px solid #257d5c;outline-offset:2px}
+#check-form .button{justify-self:start;border-radius:30px}
+.check-request .check-note{font-size:.8rem;margin:0 0 8px}
+.check-fallback{font-weight:650;text-decoration:underline;text-underline-offset:3px;color:#1e634a;font-size:.88rem}
+@media(max-width:740px){.check-shell{grid-template-columns:1fr}.check h2{max-width:21ch}}
+.al-engines{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:10px 0 14px}.al-engines li{border-radius:30px;border:1px solid #a5b8ab;padding:3px 10px;font-size:.78rem;font-weight:650;color:#173d2e;background:#fff}
+</style>
+</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="announcement">Meet Answority <span>— A clearer picture of your business in AI search.</span><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a guided demo ↗</a></div>
-<header class="header wrap"><a href="index.html" class="brand" aria-label="Answority home"><span class="brand-mark">a</span>answority<span class="brand-dot">.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span>＋</span></button><nav id="navigation" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#businesses">Who it’s for</a><a href="#book">The book</a><a href="#faq">Questions</a></nav><a class="button dark header-cta" href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a demo <span>↗</span></a></header>
+<div class="announcement">Meet Answority <span>— A clearer picture of your business in AI search.</span><a href="#visibility-check">Request a visibility check ↗</a></div>
+<header class="header wrap"><a href="index.html" class="brand" aria-label="Answority home"><span class="brand-mark">a</span>answority<span class="brand-dot">.</span></a><button class="menu" aria-expanded="false" aria-controls="navigation">Menu <span>＋</span></button><nav id="navigation" aria-label="Main navigation"><a href="#platform">Platform</a><a href="#workflow">How it works</a><a href="#businesses">Who it’s for</a><a href="#book">The book</a><a href="#faq">Questions</a></nav><a class="button dark header-cta" href="#visibility-check">Request a check <span>↗</span></a></header>
 <main id="main">
-<section class="hero wrap"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> YOUR BUSINESS. ACCURATELY ANSWERED.</div><h1>Be the answer<br>worth <em>choosing.</em></h1><p>Buyers are asking AI who to trust. Explore how Answority is designed to help you review answers, agree facts, improve sources and understand enquiries.</p><div class="actions"><a class="button purple" href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a guided demo <span>↗</span></a><a class="text-button" href="results.html">Explore the platform <span>→</span></a></div><div class="hero-note"><span class="mini-check">✓</span> Presenter-led prototype using fictional data.</div></div>
-<div class="answer-stage"><div class="stage-label"><span class="dot"></span> THE MOMENT THAT MATTERS <span>01 / ANSWERS</span></div><div class="question-bubble">“Who offers managed IT for growing teams in Denver?”</div><div class="answer-card"><div class="answer-heading"><span class="spark">✳</span><strong>A buyer’s AI answer</strong><span class="sample-tag">ILLUSTRATION</span></div><p><strong>Northstar IT</strong> provides managed IT services for growing businesses in Denver.</p><p id="answer-detail" class="answer-detail">Its support hours and service coverage aren’t clear from the available information.</p><div class="answer-evidence"><span id="answer-status" class="status orange">2 facts need attention</span><span class="source">Company fact review ↗</span></div></div><div class="fact-card"><div class="fact-icon">≡</div><div><strong id="fact-title">Your facts. One reliable source.</strong><p id="fact-description">Review support hours and service coverage.</p></div><span class="fact-arrow">↗</span></div><div class="answer-control"><span>Explore the example</span><div class="segmented" role="group" aria-label="Illustrative answer state"><button class="active" data-answer="before" aria-pressed="true">Before review</button><button data-answer="after" aria-pressed="false">After review</button></div></div><p class="sample-note">Fictional business. Illustrative answers, not live AI responses.</p><div class="stage-orbit" aria-hidden="true"></div></div></section>
-<section class="engine-strip wrap"><p>A clearer view across the places buyers ask.</p><div><span>ChatGPT</span><span>Google AI</span><span>Perplexity</span><span>Gemini</span><span>Copilot</span></div><small>Engine coverage shown in the product demo is sample data.</small></section>
+<section class="hero wrap"><div class="hero-copy"><div class="eyebrow"><span class="dot"></span> BE THE ANSWER WORTH CHOOSING.</div><h1>When AI makes the shortlist,<br><em>are you on it?</em></h1><p>Answority shows service businesses who AI recommends, what it gets wrong about them, and which pages it cites. Start with one question your buyers actually ask.</p><div class="actions"><a class="button purple" href="#visibility-check">Request a visibility check <span>↗</span></a><a class="text-button" href="#answer-lab">Try the interactive example <span>↓</span></a></div><div class="hero-note"><span class="mini-check">✓</span> Try the example below. No signup needed.</div></div>
+<div class="answer-stage"><div class="stage-label"><span class="dot"></span> THE MOMENT THAT MATTERS <span>01 / ANSWERS</span></div><div class="question-bubble">“Who offers managed IT for growing teams in Denver?”</div><div class="answer-card"><div class="answer-heading"><span class="spark">✳</span><strong>A buyer’s AI answer</strong><span class="sample-tag">ILLUSTRATION</span></div><p><strong>Northstar IT</strong> provides managed IT services for growing businesses in Denver.</p><p id="answer-detail" class="answer-detail">Its support hours and service coverage aren’t clear from the available information.</p><div class="answer-evidence"><span id="answer-status" class="status orange">2 facts need attention</span><span class="source">Company fact review ↗</span></div></div><div class="fact-card"><div class="fact-icon">≡</div><div><strong id="fact-title">Your facts. One reliable source.</strong><p id="fact-description">Review support hours and service coverage.</p></div><span class="fact-arrow">↗</span></div>
+<div class="al-flow">
+  <input class="al-flow-pause" id="al-flow-pause" type="checkbox" aria-label="Pause sample animation">
+  <label class="al-flow-control" for="al-flow-pause"><span class="al-pause">Pause motion</span><span class="al-resume">Resume motion</span></label>
+  <div class="al-flow-title">Answority in three steps</div>
+  <ol class="al-flow-steps">
+    <li>1. Ask a question</li>
+    <li>2. Compare answers</li>
+    <li>3. Check sources</li>
+  </ol>
+</div>
+<div class="answer-control"><span>Explore the example</span><div class="segmented" role="group" aria-label="Illustrative answer state"><button class="active" data-answer="before" aria-pressed="true">Before review</button><button data-answer="after" aria-pressed="false">After review</button></div></div><div class="stage-orbit" aria-hidden="true"></div></div></section>
+<section class="al wrap" id="answer-lab" aria-labelledby="al-title">
+  <div class="al-inner">
+    <span class="al-interactive-cue">↗ TRY IT YOURSELF</span><h2 id="al-title">Same question. Different shortlist.</h2>
+    <p>Northstar makes one shortlist and disappears from the other. Try a different question and see what changes.</p>
+    <fieldset class="al-switch" aria-describedby="al-example-note">
+      <legend>Pick either question to take control</legend>
+      <div class="al-instructions"><span class="al-auto-indicator"></span><button type="button" class="al-auto-toggle" hidden>Pause auto-switch</button></div>
+      <input type="radio" name="al-question" id="al-one" checked><label for="al-one">Which managed IT providers should a growing Denver firm compare?</label>
+      <input type="radio" name="al-question" id="al-two"><label for="al-two">Which Denver IT providers offer after-hours support?</label>
+      <p id="al-example-note" class="al-example-note">Illustrative answers and sources, not live results.</p>
+      <section class="al-results al-first" aria-label="Example answers to the comparison question">
+        <p class="al-outcome-label">Provider shortlist</p>
+        <article><span class="al-tag">ChatGPT</span><h3>Shortlisted: Northstar IT</h3><p>Compare Northstar IT for local on-site support and Summit IT for remote coverage.</p><details class="al-source"><summary>Show source</summary><p>Northstar IT’s services page</p></details></article>
+        <article><span class="al-tag">Gemini</span><h3>Missing: Northstar IT</h3><p>Start with Summit IT and Mile High Systems. Ask each about coverage for growing teams.</p><details class="al-source"><summary>Show source</summary><p>A local provider directory</p></details></article>
+      </section>
+      <section class="al-results al-second" aria-label="Example answers to the support question">
+        <p class="al-outcome-label">After-hours support</p>
+        <article><span class="al-tag">ChatGPT</span><h3>Mentioned, but not shortlisted</h3><p>Northstar IT serves Denver, but its public support hours are unclear. Confirm after-hours coverage before shortlisting it.</p><details class="al-source"><summary>Show source</summary><p>Northstar IT’s contact page</p></details></article>
+        <article><span class="al-tag">Gemini</span><h3>Recommended: Summit IT</h3><p>Consider Summit IT if you need round-the-clock support. Check whether that coverage is included or an add-on.</p><details class="al-source"><summary>Show source</summary><p>Summit IT’s support FAQ</p></details></article>
+      </section>
+    </fieldset>
+    <ul class="al-engines" aria-label="AI search surfaces"><li>ChatGPT</li><li>Gemini</li><li>Google AI Overviews</li><li>Perplexity</li><li>Claude</li></ul>
+    <div class="al-next"><div><h3>Now try it with your business.</h3><p>Bring a buyer question. We’ll show you where your business appears, which sources turn up, and one thing worth improving.</p></div><a class="button lime" href="#visibility-check">Request a visibility check <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
+<section id="visibility-check" class="check wrap" aria-labelledby="check-title">
+  <div class="check-shell">
+    <div class="check-pitch">
+      <p class="eyebrow"><span class="dot"></span> ONE BUYER QUESTION</p>
+      <h2 id="check-title">Find out what AI says when a buyer is choosing.</h2>
+      <p>Share your website and one question prospects ask. We’ll use it for a guided visibility check.</p>
+      <ul class="check-deliverables">
+        <li><strong>Who makes the shortlist</strong><span>See whether your business is recommended, just mentioned, or missing.</span></li>
+        <li><strong>What the answers cite</strong><span>See the sources each answer actually points to, where available.</span></li>
+        <li><strong>One thing to improve</strong><span>Get a practical next step tied to what we find.</span></li>
+      </ul>
+    </div>
+    <div class="check-request">
+      <h3>Request your visibility check</h3>
+      <p>We review the request and follow up by email. This isn’t an instant scan.</p>
+      <form id="check-form" hidden>
+        <label for="check-site">Company website</label>
+        <input id="check-site" name="website" type="text" inputmode="url" autocomplete="url" maxlength="240" required placeholder="yourcompany.com">
+        <label for="check-question">A buyer question <span>(optional)</span></label>
+        <textarea id="check-question" name="question" rows="3" maxlength="240" placeholder="Which managed IT providers should a growing Denver firm compare?"></textarea>
+        <button class="button lime" type="submit" aria-describedby="check-email-note">Open email draft <span aria-hidden="true">↗</span></button>
+        <p id="check-email-note" class="check-note">Review the draft in your email app. Nothing is sent until you send it.</p>
+      </form>
+      <a class="check-fallback" href="mailto:hello@answority.com?subject=Website%20%7C%20One-question%20AI%20visibility%20check">Prefer to write it yourself? Email us <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
+
 <section id="platform" class="platform section"><div class="wrap"><div class="section-heading"><div><div class="eyebrow">FROM VISIBILITY TO UNDERSTANDING</div><h2>More than a mention.<br>A business accurately understood.</h2></div><p>An AI answer can mention your name and still get your business wrong. The prototype brings together an illustrative answer, the underlying facts and the work that could improve them.</p></div><div class="pillars"><article><span class="card-number">01 / OBSERVE</span><div class="pillar-icon">↗</div><h3>See the answer.<br>Find the gap.</h3><p>Explore how buyer questions, reported sources and factual accuracy can be reviewed together.</p><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Ask about answer evidence <span>→</span></a></article><article><span class="card-number">02 / IMPROVE</span><div class="pillar-icon">≋</div><h3>Fix the facts.<br>Keep control.</h3><p>See a simulated review of company information, proposed page changes and website access.</p><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Ask about company facts <span>→</span></a></article><article><span class="card-number">03 / MEASURE</span><div class="pillar-icon">⌁</div><h3>Follow the enquiry.<br>Understand the result.</h3><p>Explore illustrative enquiry reporting that separates reported sources from proven attribution.</p><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Ask about enquiry reporting <span>→</span></a></article></div></div></section>
 <section id="workflow" class="workflow section wrap"><div class="section-heading"><div><div class="eyebrow">A PRACTICAL PATH FORWARD</div><h2>Know what to do next.<br>And why it matters.</h2></div><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry" class="text-button">Request the product tour ↗</a></div><div class="workflow-layout"><div class="steps" role="tablist" aria-label="Platform workflow" aria-orientation="vertical"><button id="tab-observe" role="tab" aria-selected="true" aria-controls="workflow-panel" data-step="observe"><span>01</span><div><strong>Understand your answers</strong><small>Start with the questions buyers ask.</small></div><b>↗</b></button><button id="tab-correct" role="tab" aria-selected="false" aria-controls="workflow-panel" tabindex="-1" data-step="correct"><span>02</span><div><strong>Build a reliable fact base</strong><small>Give every correction a source.</small></div><b>↗</b></button><button id="tab-publish" role="tab" aria-selected="false" aria-controls="workflow-panel" tabindex="-1" data-step="publish"><span>03</span><div><strong>Review changes before they go live</strong><small>Your approval stays in the loop.</small></div><b>↗</b></button><button id="tab-measure" role="tab" aria-selected="false" aria-controls="workflow-panel" tabindex="-1" data-step="measure"><span>04</span><div><strong>Separate activity from outcomes</strong><small>See what changed, and what’s known.</small></div><b>↗</b></button></div><div id="workflow-panel" class="workflow-panel" role="tabpanel" aria-labelledby="tab-observe" tabindex="0"></div></div></section>
-<section class="product-section section"><div class="wrap"><div class="product-intro"><div class="eyebrow">MEET YOUR ANSWER WORKSPACE</div><h2>One place to see the full picture.</h2><p>From the first diagnosis to your next owner report.<br>See a presenter-led prototype with a fictional managed IT business.</p><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry" class="button lime">Request a guided demo <span>↗</span></a></div><a class="product-image" href="results.html" aria-label="Explore a fictional Answority results snapshot"><div class="browser-bar"><span>● ● ●</span><span>Answority / Kestrel HR — fictional prototype</span><span>↗</span></div><img src="assets/prototype-results-snapshot.png" alt="Fictional Kestrel HR prototype results, showing sample answer accuracy by engine." width="1440" height="1595" loading="lazy"></a></div></section>
+<section class="product-section section"><div class="wrap"><div class="product-intro"><div class="eyebrow">MEET YOUR ANSWER WORKSPACE</div><h2>One place to see the full picture.</h2><p>From the first diagnosis to your next owner report.<br>See a presenter-led prototype with a fictional managed IT business.</p><a href="#visibility-check" class="button lime">Request a visibility check <span>↗</span></a></div><a class="product-image" href="results.html" aria-label="Explore a fictional Answority results snapshot"><div class="browser-bar"><span>● ● ●</span><span>Answority / Kestrel HR — fictional prototype</span><span>↗</span></div><img src="assets/prototype-results-snapshot.png" alt="Fictional Kestrel HR prototype results, showing sample answer accuracy by engine." width="1440" height="1595" loading="lazy"></a></div></section>
 <section id="businesses" class="businesses section wrap"><div><div class="eyebrow">BUILT AROUND REAL BUYER QUESTIONS</div><h2>For businesses where<br><em>trust wins the work.</em></h2><p class="large-copy">When buyers need expertise, the details count. What you do. Where you work. Who you help. And what makes you a good fit.</p><p>Our initial product preview focuses on managed IT providers. The same fact-first approach can help shape how other specialist service businesses communicate their expertise.</p><a class="text-button" href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Ask about buyer questions →</a></div><div class="buyer-questions"><div class="buyer-label"><span class="dot"></span> QUESTIONS WORTH GETTING RIGHT</div><article><span>FIT</span><h3>“Can they support a 50-person professional services firm?”</h3></article><article><span>COVERAGE</span><h3>“Do they offer on-site support in my area?”</h3></article><article><span>CONFIDENCE</span><h3>“What’s included, and what needs a separate quote?”</h3></article></div></section>
 <section id="book" class="book-section section wrap" aria-labelledby="book-title"><img class="book-cover" src="assets/book-cover.png" alt="Cover of Be the Answer Worth Choosing by Kevin Xu" width="750" height="1000" loading="lazy"><div class="book-copy"><div class="eyebrow">THE THINKING BEHIND ANSWORITY</div><h2 id="book-title">Be the Answer<br>Worth Choosing.</h2><p class="book-byline">A book by Kevin Xu, Founder of Answority</p><p>Buyers increasingly ask AI for answers. This book offers a practical way to understand what those answers say, agree on the facts, improve their sources and check what changes over time.</p><p>Explore the ideas behind the product: buyer questions, reliable company facts, source corrections and evidence with its limits made clear.</p><a class="text-button" href="mailto:hello@answority.com?subject=Be%20the%20Answer%20Worth%20Choosing%20enquiry">Ask about the book →</a></div></section><section id="faq" class="faq section wrap"><div><div class="eyebrow">A FEW GOOD QUESTIONS</div><h2>Clarity starts here.</h2><p>What Answority is designed to do,<br>and what this preview can show.</p></div><div class="faq-list"><details><summary>What is Answority?<span>＋</span></summary><p>Answority is a product concept for managing how a service business is understood in AI-generated answers. The preview brings together answer evidence, approved company facts, website access checks, proposed improvements and enquiry reporting.</p></details><details><summary>Is this a live product?<span>＋</span></summary><p>This website is a preview and the separate presenter-led dashboard is a simulated prototype. Northstar IT, its metrics and all answer evidence are fictional. No AI engines, websites or CRM accounts are connected. Dashboard edits remain in your browser.</p></details><details><summary>How is this different from tracking rankings?<span>＋</span></summary><p>The focus extends beyond whether your name appears. The demo shows whether an answer describes your services accurately, which sources support it, what needs correcting and what enquiry evidence is available.</p></details><details><summary>Can you guarantee recommendations or leads?<span>＋</span></summary><p>No. AI engines decide what to include in their answers. Accurate facts and accessible pages are useful inputs, but they do not guarantee inclusion, rankings or enquiries. The reporting is designed to make those limits visible.</p></details><details><summary>Does Answority automatically change my website?<span>＋</span></summary><p>The proposed workflow requires review and approval for changes. This preview simulates approvals and publishing without changing any external website.</p></details><details><summary>Can I book a demo or request an audit?<span>＋</span></summary><p>You can request a presenter-led demo or discuss an audit. The example results are fictional; this site does not run an automated audit. To enquire, <a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">email hello@answority.com</a>. This opens your email app; you review and send the message yourself. Live audits and automated booking are not enabled.</p></details></div></section>
-<section class="closing wrap"><div class="eyebrow">MAKE YOUR NEXT ANSWER A CLEARER ONE</div><h2>Your expertise deserves<br>an accurate answer.</h2><div class="actions"><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry" class="button dark">Request a guided demo <span>↗</span></a><a class="text-button" href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a demo by email →</a></div><div class="closing-symbol" aria-hidden="true">a.</div></section>
+<section class="closing wrap"><div class="eyebrow">MAKE YOUR NEXT ANSWER A CLEARER ONE</div><h2>Your expertise deserves<br>an accurate answer.</h2><div class="actions"><a href="#visibility-check" class="button dark">Request a visibility check <span>↗</span></a><a class="text-button" href="results.html">Explore the sample results →</a></div><div class="closing-symbol" aria-hidden="true">a.</div></section>
 </main><footer class="footer wrap"><div><a class="brand" href="index.html"><span class="brand-mark">a</span>answority<span class="brand-dot">.</span></a><p>Be the answer worth choosing.</p></div><div class="footer-links"><a href="#platform">Platform</a><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a demo ↗</a><a href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Contact ↗</a><button data-privacy>Preview privacy</button></div><div class="footer-bottom"><span>© 2026 Answority · Product preview</span><span>Intended home: answority.com</span></div></footer>
 <dialog id="preview-dialog" aria-labelledby="dialog-title"><div class="dialog-top"><span class="eyebrow">ANSWORITY / PREVIEW</span><button class="close-dialog" aria-label="Close dialog">×</button></div><div id="dialog-content"></div></dialog>
 </body></html>

@@ -11,3 +11,84 @@ const dialog=document.querySelector('#preview-dialog'),content=document.querySel
 document.querySelector('.close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
 document.querySelectorAll('[data-audit]').forEach(b=>b.addEventListener('click',()=>{content.innerHTML='<h2 id="dialog-title">What an answer audit can reveal.</h2><p>Example audit · Northstar IT, a fictional managed IT business. These are sample findings, not a live scan.</p><div class="audit-row"><span>Answer accuracy</span><strong>31 / 40 claims correct</strong></div><div class="audit-row"><span>Fact to clarify</span><strong>Support coverage</strong></div><div class="audit-row"><span>Access review</span><strong>Check engine access</strong></div><div class="audit-row"><span>Recommended first step</span><strong>Review approved facts</strong></div><p>A presenter can walk through the diagnosis, supporting evidence and simulated review workflow in the separate prototype.</p><a class="button purple" href="mailto:hello@answority.com?subject=Answority%20demo%20enquiry">Request a guided demo ↗</a>';dialog.showModal()}));
 document.querySelector('[data-privacy]').addEventListener('click',()=>{content.innerHTML='<h2 id="dialog-title">Privacy in this preview.</h2><p>This marketing page does not submit forms or run analytics. Contact links open your email app with hello@answority.com as the recipient. Nothing is sent automatically. If you send an email, your address and message are shared with that mailbox. The separate presenter-led prototype uses fictional data and browser-local demo state.</p><p>Typography is loaded from Google Fonts, which receives ordinary connection information such as your IP address. The hosting provider may also record standard web request information. There are no live AI, CRM or website integrations.</p><p>This explains the current preview only. A production privacy policy will be needed before launching accounts or collecting customer data.</p>';dialog.showModal()});
+
+;(() => {
+  const lab = document.getElementById('answer-lab');
+  if (!lab || !('IntersectionObserver' in window) || !window.matchMedia) return;
+  const questions = Array.from(lab.querySelectorAll('input[name="al-question"]'));
+  const toggle = lab.querySelector('.al-auto-toggle');
+  const indicator = lab.querySelector('.al-auto-indicator');
+  if (questions.length !== 2 || !toggle || !indicator) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !motion.matches;
+  let visible = false;
+  let timer;
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || motion.matches || !visible || document.hidden) return;
+    timer = setTimeout(() => {
+      if (!playing || motion.matches || !visible || document.hidden) return;
+      const current = questions.findIndex(question => question.checked);
+      questions[(current + 1) % questions.length].checked = true;
+      schedule();
+    }, 7000);
+  }
+  function render() {
+    toggle.hidden = motion.matches;
+    toggle.textContent = playing ? 'Pause auto-switch' : 'Resume auto-switch';
+    indicator.textContent = motion.matches ? '' : playing ? 'AUTO-SWITCH ON' : 'AUTO-SWITCH OFF';
+    schedule();
+  }
+  function stopForInteraction(event) {
+    if (!toggle.contains(event.target) && playing) {
+      playing = false;
+      render();
+    }
+  }
+
+  toggle.addEventListener('click', () => {
+    playing = !playing && !motion.matches;
+    render();
+  });
+  for (const event of ['pointerdown', 'focusin', 'change']) lab.addEventListener(event, stopForInteraction);
+  new IntersectionObserver(entries => {
+    visible = entries.some(entry => entry.isIntersecting);
+    schedule();
+  }, {threshold:.25}).observe(lab.querySelector('.al-switch'));
+  document.addEventListener('visibilitychange', schedule);
+  motion.addEventListener?.('change', () => {
+    if (motion.matches) playing = false;
+    render();
+  });
+  render();
+})();
+
+;(() => {
+  const form = document.getElementById('check-form');
+  const site = document.getElementById('check-site');
+  const question = document.getElementById('check-question');
+  if (!form || !site || !question) return;
+  site.addEventListener('input', () => site.setCustomValidity(''));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    let company;
+    try {
+      const typed = site.value.trim();
+      const value = /^[a-z][a-z0-9+.-]*:/i.test(typed) && !/^https?:/i.test(typed) ? '' :
+        (/^https?:\/\//i.test(typed) ? typed : 'https://' + typed);
+      const url = new URL(value);
+      if (!['http:','https:'].includes(url.protocol) || !url.hostname.includes('.') || url.username || url.password) throw Error();
+      company = url.origin;
+    } catch {
+      site.setCustomValidity('Enter a company website, such as yourcompany.com.');
+      site.reportValidity();
+      return;
+    }
+    const optional = question.value.trim().replace(/\s+/g, ' ').slice(0, 240);
+    const subject = 'Website | One-question AI visibility check';
+    const body = ['Hi Answority,','', 'I’d like a one-question AI visibility check.','', 'Company website: '+company, ...(optional ? ['Buyer question: '+optional] : []),'','Thanks!'].join('\n');
+    window.location.href = 'mailto:hello@answority.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+  });
+  form.hidden = false;
+})();
