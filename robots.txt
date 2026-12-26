@@ -1,0 +1,10 @@
+# Public Answority marketing website: allow all compliant crawlers.
+# This includes search engines, AI search and AI training crawlers.
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /app$
+Disallow: /app?
+Disallow: /api/
+Disallow: /api$
+Disallow: /api?
